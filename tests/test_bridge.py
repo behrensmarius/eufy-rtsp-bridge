@@ -14,8 +14,9 @@ import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-import eufy_rtsp_bridge as bridge  # noqa: E402
+FOLDER = os.path.join(ROOT, "custom_components", "eufy_rtsp_bridge")
+sys.path.insert(0, FOLDER)
+import bridge  # noqa: E402
 
 SERIAL = "T0000TEST0000000"
 DELTA = b"\x00\x00\x00\x01\x41delta"
@@ -122,7 +123,7 @@ class BridgeTest(unittest.TestCase):
     def launch(self, server, *extra):
         self.addCleanup(server.listener.close)
         process = subprocess.Popen(
-            [sys.executable, os.path.join(ROOT, "eufy_rtsp_bridge.py"), SERIAL, "--port", str(server.port), *extra],
+            [sys.executable, os.path.join(FOLDER, "bridge.py"), SERIAL, "--port", str(server.port), *extra],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(os.environ, TMPDIR=self.tmp.name))
         self.addCleanup(process.stderr.close)
         self.addCleanup(process.stdout.close)
@@ -186,6 +187,12 @@ class BridgeTest(unittest.TestCase):
         self.assertFalse(bridge.starts_with_parameter_set(DELTA, "H264"))
         self.assertTrue(bridge.starts_with_parameter_set(b"\x00\x00\x00\x01\x40\x01", "H265"))
         self.assertFalse(bridge.starts_with_parameter_set(b"\x00\x00\x00\x01\x02\x01", "H265"))
+
+
+class VersionTest(unittest.TestCase):
+    def test_manifest_and_script_have_the_same_version(self):
+        with open(os.path.join(FOLDER, "manifest.json")) as file:
+            self.assertEqual(json.load(file)["version"], bridge.__version__)
 
 
 if __name__ == "__main__":

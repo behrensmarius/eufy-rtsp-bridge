@@ -24,18 +24,26 @@ Eine einzelne Python-Datei ohne Fremdbibliotheken, eingebunden als `exec`-Quelle
 
 ## Installation (Home Assistant mit WebRTC Camera)
 
-1. `eufy_rtsp_bridge.py` nach `/config/eufy-rtsp-bridge/` kopieren.
+1. Dateien holen, auf einem der beiden Wege:
+   - **Marketplace** (in aktuellen Home-Assistant-Versionen enthalten): *Einstellungen > Marketplace*, dort oben rechts das Hinzufügen per Link wählen, `behrensmarius/eufy-rtsp-bridge` eintragen und installieren.
+   - **Von Hand:** den Ordner `custom_components/eufy_rtsp_bridge` nach `/config/custom_components/` kopieren.
 2. In `/config/go2rtc.yaml` je Kamera einen Stream eintragen, mit der Seriennummer deiner Kamera:
 
    ```yaml
    streams:
-     eufy_klingel: exec:python3 /config/eufy-rtsp-bridge/eufy_rtsp_bridge.py T8210XXXXXXXXXXX#killsignal=15#killtimeout=5
+     eufy_klingel: exec:python3 /config/custom_components/eufy_rtsp_bridge/bridge.py T8210XXXXXXXXXXX#killsignal=15#killtimeout=5
    ```
 
    `killsignal=15` sorgt dafür, dass das Skript die Kamera sauber freigibt. Bitte beibehalten.
 3. go2rtc oder Home Assistant neu starten.
 
 Läuft eufy-security-ws auf einem anderen Gerät, ergänze `--host` und `--port` nach der Seriennummer.
+
+Der Aufbau als Integration dient nur dazu, dass Home Assistant die Dateien installieren und aktualisieren kann. Unter *Geräte & Dienste* gibt es nichts einzurichten.
+
+## Aktualisierungen
+
+Neue Versionen erscheinen in Home Assistant wie jedes andere Update. Schon der nächste Stream nutzt die neue Version. Schlägt Home Assistant trotzdem einen Neustart vor: Dieses Skript braucht ihn nicht.
 
 ## Benutzung
 

@@ -11,7 +11,7 @@ One Python file, standard library only, used as an `exec` source of [go2rtc](htt
 - **Battery guard.** A forgotten viewer is cut off after 5 minutes.
 
 ```
-viewer ── RTSP / WebRTC / MSE ── go2rtc ── eufy_rtsp_bridge.py ── eufy-security-ws ── P2P ── camera
+viewer ── RTSP / WebRTC / MSE ── go2rtc ── bridge.py ── eufy-security-ws ── P2P ── camera
 ```
 
 ## What it does not do
@@ -28,18 +28,26 @@ viewer ── RTSP / WebRTC / MSE ── go2rtc ── eufy_rtsp_bridge.py ─�
 
 ## Installation (Home Assistant with WebRTC Camera)
 
-1. Copy `eufy_rtsp_bridge.py` to `/config/eufy-rtsp-bridge/`.
+1. Get the files, either way:
+   - **Marketplace** (built into current Home Assistant versions): *Settings > Marketplace > Add from link*, enter `behrensmarius/eufy-rtsp-bridge`, then install it.
+   - **By hand:** copy the folder `custom_components/eufy_rtsp_bridge` to `/config/custom_components/`.
 2. Add a stream per camera to `/config/go2rtc.yaml`. Replace the serial number with that of your camera:
 
    ```yaml
    streams:
-     eufy_doorbell: exec:python3 /config/eufy-rtsp-bridge/eufy_rtsp_bridge.py T8210XXXXXXXXXXX#killsignal=15#killtimeout=5
+     eufy_doorbell: exec:python3 /config/custom_components/eufy_rtsp_bridge/bridge.py T8210XXXXXXXXXXX#killsignal=15#killtimeout=5
    ```
 
    `killsignal=15` lets the script release the camera properly. Keep it.
 3. Restart go2rtc, or Home Assistant.
 
 If eufy-security-ws runs on another machine, add `--host` and `--port` after the serial number.
+
+The folder is laid out as an integration so that Home Assistant can install and update it. There is nothing to set up under *Devices & services*.
+
+## Updates
+
+New versions appear in Home Assistant like any other update. The next stream already uses the new version. Home Assistant may still suggest a restart; this script does not need it.
 
 ## Usage
 
@@ -100,6 +108,8 @@ python3 -m unittest discover tests
 ```
 
 The tests use a fake eufy-security-ws server and need no camera.
+
+To release a version, change it in `manifest.json` and in `bridge.py` and push to `main`. GitHub creates the release once the tests pass.
 
 ## License
 

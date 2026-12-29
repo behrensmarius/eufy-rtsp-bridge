@@ -19,7 +19,7 @@ import sys
 import tempfile
 import time
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 SCHEMA_VERSION = 21
 MAX_MESSAGE = 64 * 1024 * 1024
